@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: trace
+      POSTGRES_USER: trace_owner
+      POSTGRES_PASSWORD: ${OWNER_PASSWORD:?Run python3 scripts/local_env.py}
+    volumes:
+      - checker_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trace_owner -d trace"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  init:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ADMIN_DATABASE_URL: postgresql://trace_owner:${OWNER_PASSWORD}@db:5432/trace
+      DATABASE_URL: postgresql://trace_owner:${OWNER_PASSWORD}@db:5432/trace
+      RUNTIME_PASSWORD: ${RUNTIME_PASSWORD:?Run python3 scripts/local_env.py}
+    command: ["sh", "-ec", "alembic upgrade head && python -m scripts.provision && python -m scripts.demo"]
+  api:
+    build: .
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgresql://checker_runtime:${RUNTIME_PASSWORD}@db:5432/trace
+      READ_ONLY: "${READ_ONLY:-0}"
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  checker_db:
