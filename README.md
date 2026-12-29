@@ -2,6 +2,8 @@
 
 # Trace | Fintech Compliance Checker with Audit Trail
 
+**[Live demo](https://compliance.kaseymerschoff.com/)** · Replay of saved synthetic results; the full service runs locally.
+
 Six months after a flag, an examiner needs to know what the system saw, which rule applied, and who decided what happened next. Trace keeps the event, the rule snapshot, the observed values and the case history together. It uses Python, FastAPI, PostgreSQL and a static dashboard.
 
 **[Try the public demo](https://trace-fintech-compliance-checker.dyedtarragon512.chatgpt.site/)** · [Download the offline version](docs/index.html)
